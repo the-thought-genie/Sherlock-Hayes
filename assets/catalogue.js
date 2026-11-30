@@ -28,9 +28,9 @@ window.SHERLOCK_STORE = {
       sample: 'preview.html',
       offers: {
         // Example prices in major currency units. Replace with your Stripe Price amounts.
-        DE: { amount: 9.99, testUrl: https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02'', liveUrl: '' },
-        US: { amount: 10.99, testUrl: https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02'', liveUrl: '' },
-        IN: { amount: 399, testUrl: https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02'', liveUrl: '' },
+        DE: { amount: 9.99, testUrl: '', liveUrl: 'https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02' },
+		US: { amount: 10.99, testUrl: '', liveUrl: 'https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02' },
+		IN: { amount: 399, testUrl: '', liveUrl: 'https://buy.stripe.com/aFa28q3Zcgb57rL0CQ1RC02' },
       },
     },
   ],
