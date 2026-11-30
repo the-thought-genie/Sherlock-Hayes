@@ -1,49 +1,24 @@
 # Sherlock Hayes
 
-A buildless storefront for *The Sedentary Reset*. The site ships in preview mode with original showcase artwork, a short excerpt from “Start here” and example prices for Germany, the United States and India. The showcase artwork is a storefront interpretation of the eBook cover. The paid eBook stays private.
+A responsive, multi-book website with a shared forest-green, ivory, sage and gold theme. The home page introduces the library. Each book has its own page, such as `sedentary-reset.html`.
 
-## Publish a GitHub Pages preview
+The site uses HTML, CSS and JavaScript with no build step. The forest path belongs on the home page. The existing `assets/cover.jpg` is the cover image for *The Sedentary Reset*.
 
-1. Extract the ZIP and upload the files and folders at its top level to `the-thought-genie/Sherlock-Hayes`. Keep the `docs/` folder structure intact. Include the hidden `docs/.nojekyll` file. If the browser upload skips it, create an empty `.nojekyll` file inside `docs` in GitHub.
-2. Keep `mode: 'preview'` and the Payment Link fields empty in `docs/assets/catalogue.js` on the preview branch.
-3. In **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, `main` and **`/docs`**, then save. This switches the published source from the repository’s root `index.html` to the storefront. The existing root test page can stay in the repository.
-4. Open `https://the-thought-genie.github.io/Sherlock-Hayes/` after deployment. The site uses relative URLs, so the same files also work at a host’s root. Verify the sample, theme and library from that address.
+## Files
 
-GitHub Pages restricts ecommerce and sites primarily facilitating commercial transactions. Use it for the checkout-disabled preview only, including if you attach a custom domain. The checkout UI is also disabled automatically on `github.io`. The repository can still hold the source for a commercially hosted version. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Publishing source setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-## Host the store
-
-For a manual launch, create a Cloudflare Pages **Direct Upload** project and upload the `docs` folder as the site root. For Git integration, use an empty build command and `docs` as the build output directory. Use a separate local copy or dedicated branch for the commercial configuration so the GitHub preview continues to publish without links. Deploy the contents of `docs` only. There’s no build step or server to run. Cloudflare’s free plan has usage limits. Stripe processing, Stripe Tax, private file storage or a custom domain may have separate costs. [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/)
-
-## Configure Stripe and the regional catalogue
-
-1. In the Stripe Dashboard sandbox, create a one-time eBook product. Create a separate Price and corresponding Payment Link for every country you intend to serve. Use one eBook per session and fixed quantity. Check eligible currencies, payment methods and cross-border availability for your Stripe account before advertising them. [Stripe Payment Links](https://docs.stripe.com/payment-links/create) · [Supported currencies](https://docs.stripe.com/currencies)
-2. Set each link to require a billing address. Turn off promotions if your displayed price must match the fixed product price. Confirm the displayed price, taxes and conversion behavior in each target market. Configure receipts and a post-payment message that gives the actual delivery timing and support contact. Keep that message free of file links. [Customize Payment Links](https://docs.stripe.com/payment-links/customize) · [After payment](https://docs.stripe.com/payment-links/post-payment)
-3. In `docs/assets/catalogue.js`, set each offer’s `amount` to its Price amount in major units, such as `9.90` for €9.90. `markets` controls country names, currency codes and number formatting. Put the public Stripe `https://buy.stripe.com/test_…` URL in `testUrl` and use `mode: 'test'` on an isolated test deployment or on localhost. The site accepts bare Stripe URLs on `buy.stripe.com`. Leave offers blank or remove them for countries you do not serve.
-4. Test, then recreate the products, prices and links in Stripe live mode. Finish the seller and policy pages, upload your paid file to private storage, and test fulfilment before opening sales. Put the live link in `liveUrl`, set `mode: 'live'` on the commercial host and verify the deployed country-to-link mapping. To suspend sales, deactivate the links in Stripe as well as switching the site to `preview`. Shared URLs can remain in circulation after a site change.
-
-This option needs **no API keys**. `catalogue.js` and all other files in `docs/` are public. Keep Stripe API keys and webhook signing secrets out of the repository and frontend. If you build automation later, set them as environment secrets in that server’s runtime only.
-
-Stripe sets the actual charge from its Price and checkout configuration. The storefront selector suggests a link and does not determine a buyer’s country, tax jurisdiction or eligibility. It makes no browser geolocation requests. Public links can be shared across countries and billing addresses are customer-supplied. Stripe documents that Adaptive Pricing is enabled for Payment Links, so checkout may show a localized currency and converted total. Do not promise an exact checkout currency until you have tested the relevant configuration. This implementation supports distinct regional list prices with manual eligibility review. Strict country restrictions before a customer is charged require a server-side checkout flow and reliable eligibility evidence. [Stripe Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing?payment-ui=stripe-hosted)
-
-## Verify and deliver orders privately
-
-1. Enable successful-payment notifications and monitor Stripe Dashboard. Find the Checkout Session from its Payment Link or Payment Intent. Check that payment is confirmed and paid, that the order has not been refunded or disputed, and that the underlying product, Price, intended market and amount match your private link-to-offer records. A confirmation screen, customer screenshot or completed session with a pending payment is insufficient. For conversion, compare the base Stripe Price and the Stripe-recorded charged amount and currency. Use a Stripe test order to rehearse the workflow.
-2. Compare the billing country Stripe collected with the country assigned to that link. For mismatches, hold delivery and follow your published procedure, for example contacting the buyer, refunding the mismatched charge under the stated terms and offering the correct link. Verify that destination rules and any evidence you require are reflected in your policy and support workflow. Use only the buyer email recorded in the verified order for delivery.
-3. Keep the PDF or EPUB in a private bucket or access-controlled file service. Provide a short-lived, per-order signed URL or a sharing invitation restricted to the buyer’s email. Send it from your support address after approval and record the Checkout Session ID, delivery time and the minimum data needed to support the order. Before reissuing a link, check the original order and refund status again. Test from a signed-out window that the underlying file is private. Avoid public share links, post-payment redirects to the file and storing the book in Git history.
-4. For future automation, receive Stripe’s signed `checkout.session.completed` and `checkout.session.async_payment_succeeded` events on a server endpoint. Verify Stripe’s signature against the raw request using an environment secret, retrieve the session and line items from Stripe, check payment and eligibility, and persist delivery state keyed by Checkout Session ID so retries cannot send duplicate orders. Use private storage plus expiring links and a transactional email provider. The supplied project uses the Dashboard workflow above and needs no webhook. [Stripe fulfilment guide](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Stripe webhooks](https://docs.stripe.com/webhooks)
-
-## Complete the seller pages before launch
-
-- Rewrite `docs/terms.html` with your legal seller name, business address, contact details and registration or tax identifiers as applicable. Include a seller disclosure or Impressum if required. Add your delivery window, confirmed file format and compatibility, personal-use terms, refund and withdrawal process, and how customers can get help. Update checkout and the storefront to match. The author brand can differ from the legal seller details you are required to disclose.
-- Confirm where you owe VAT, GST or sales tax, how you will register, report and remit, and whether prices must be tax-inclusive. Match Stripe Price tax behavior to your market disclosures and eBook product tax code. Stripe Tax calculates based on your settings and active registrations. [Stripe Tax for Payment Links](https://docs.stripe.com/tax/payment-links) · [Stripe Price tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior)
-- Update `docs/privacy.html` with your controller identity and contact, purposes and legal bases, provider roles and transfers, retention periods, customer rights and complaint process where applicable. Cover the host, Stripe, your email provider, storage and support. Tell Stripe your public terms and privacy URLs. [Stripe checkout policies](https://docs.stripe.com/payment-links/customize#collect-agreement-to-your-terms-of-service)
-- For EU digital-content sales where you rely on the withdrawal exception, arrange a separate record of the buyer’s express request for early delivery and acknowledgement of the resulting loss of withdrawal rights, plus durable confirmation before download. A general terms checkbox alone is insufficient. Payment Links do not implement this workflow for this project. Where required, collect and record the separate consent before fulfilling, or wait until the applicable withdrawal period ends and disclose that delivery timing before payment. [European Commission consumer-rights guidance](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ%3AJOC_2021_525_R_0001)
-
-## Add another title
-
-In `docs/assets/catalogue.js`, duplicate a book entry with a unique `id`, edit its details and use a local `sample` path. Add its public sample page to `docs` and set the relevant `offers`. The library creates a separate card and country selector for each title. The homepage continues to feature *The Sedentary Reset* until you edit the showcase in `docs/index.html`.
-
-## Run locally
-
-From the extracted folder, run `py -m http.server 8765 --directory docs` on Windows or `python3 -m http.server 8765 --directory docs` elsewhere. Open `http://localhost:8765/`. Stop the server with Ctrl+C. Run `node --test tests/store.test.cjs` with Node.js 20 or later for the checkout and theme checks. Use Stripe test mode and Stripe’s test payment details for checkout verification with your own account. [Stripe testing](https://docs.stripe.com/testing)
+```text
+index.html
+sedentary-reset.html
+preview.html
+terms.html
+privacy.html
+assets/
+  book.js
+  catalogue.js
+  cover.jpg
+  forest-path.jpg
+  store.js
+  style.css
+  theme.js
+tests/
+  store.test.cjs
