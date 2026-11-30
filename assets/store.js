@@ -67,9 +67,9 @@
     detailsLink.href = book.path;
     actions.append(detailsLink);
 
-    const sample = makeElement('a', 'text-link', 'Read a sample');
-    sample.href = book.sample;
-    actions.append(sample);
+    const sampleLink = makeElement('a', 'text-link', 'Read a sample');
+    sampleLink.href = book.sample;
+    actions.append(sampleLink);
 
     const purchase = makeElement('div', 'purchase');
     const status = makeElement('p', 'purchase-status');
